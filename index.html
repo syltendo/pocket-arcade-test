@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket lightbox — concept test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(120% 90% at 50% 30%, #1a2231 0%, #0b0f16 55%, #05070b 100%);
+    color: #e8edf4; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center; min-height: 100dvh; overflow: hidden;
+  }
+  .tag { margin: 14px 0 2px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #8fa1b8; }
+  .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+  .glow { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(88dvh, 92vw); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(148,170,205,.34) 0%, rgba(148,170,205,.12) 45%, transparent 68%); pointer-events: none; }
+  .pocket { position: relative; height: min(76dvh, 158.8vw); aspect-ratio: 958 / 1588; filter: drop-shadow(0 30px 50px rgba(0,0,0,.6)); }
+  .pocket img.frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .screen { position: absolute; left: 12.944%; top: 7.683%; width: 73.904%; height: 39.798%; background: #000; overflow: hidden; }
+  .screen video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  .screen .gloss { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(155deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 28%, transparent 45%); }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; z-index: 3; }
+  .nav:hover { background: rgba(255,255,255,.2); }
+  #prev { left: max(10px, 4vw); } #next { right: max(10px, 4vw); }
+  .info { text-align: center; padding: 4px 16px 8px; }
+  .info h1 { font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: clamp(20px, 3.4vw, 30px); margin: 0; }
+  .info p { margin: 3px 0 0; color: #9fb0c6; font-size: 14px; }
+  .bar { display: flex; gap: 8px; padding: 0 0 18px; }
+  .bar button { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3);
+    background: transparent; color: #dbe4f0; cursor: pointer; font-size: 13px; }
+  .bar button.on { background: #fff; color: #141414; border-color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="tag">Concept test — not the live site</div>
+  <div class="stage">
+    <div class="glow"></div>
+    <button class="nav" id="prev" type="button" aria-label="Previous game">‹</button>
+    <div class="pocket">
+      <img class="frame" src="pocket.png" alt="Analogue Pocket">
+      <div class="screen">
+        <video id="vid" muted loop playsinline autoplay preload="auto"></video>
+        <div class="gloss"></div>
+      </div>
+    </div>
+    <button class="nav" id="next" type="button" aria-label="Next game">›</button>
+  </div>
+  <div class="info">
+    <h1 id="gtitle"></h1>
+    <p id="gmeta"></p>
+  </div>
+  <div class="bar">
+    <button id="snd" type="button">Sound: off</button>
+  </div>
+<script>
+  const BASE = "https://pub-a28e802c68e24d6eaf386c7aee7f49e6.r2.dev/";
+  const GAMES = [
+    { file: "1942.webm",     title: "1942",                                        meta: "1984 · Capcom · vertical" },
+    { file: "sf2.webm",      title: "Street Fighter II: The World Warrior",        meta: "1991 · Capcom" },
+    { file: "galaga.webm",   title: "Galaga",                                      meta: "1981 · Namco · vertical" },
+    { file: "pbobble2.webm", title: "Puzzle Bobble 2",                             meta: "1995 · Taito" },
+    { file: "kof98.webm",    title: "The King of Fighters '98 - The Slugfest",     meta: "1998 · SNK" }
+  ];
+  let i = 0;
+  const vid = document.getElementById("vid");
+  function show(n) {
+    i = (n + GAMES.length) % GAMES.length;
+    const g = GAMES[i];
+    document.getElementById("gtitle").textContent = g.title;
+    document.getElementById("gmeta").textContent = g.meta;
+    vid.src = BASE + g.file;
+    vid.play().catch(() => {});
+  }
+  document.getElementById("prev").addEventListener("click", () => show(i - 1));
+  document.getElementById("next").addEventListener("click", () => show(i + 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") show(i - 1);
+    if (e.key === "ArrowRight") show(i + 1);
+  });
+  const snd = document.getElementById("snd");
+  snd.addEventListener("click", () => {
+    vid.muted = !vid.muted;
+    snd.textContent = vid.muted ? "Sound: off" : "Sound: on";
+    snd.classList.toggle("on", !vid.muted);
+    if (!vid.muted) vid.play().catch(() => {});
+  });
+  show(0);
+</script>
+</body>
+</html>
